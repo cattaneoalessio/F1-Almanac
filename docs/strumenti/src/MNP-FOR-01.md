@@ -2,14 +2,15 @@
 codice: MNP-FOR-01
 titolo: Guida a Instagram e alla comunicazione social
 sottotitolo: Le basi per gestire l'account @monoposto.io con metodo e senza rischi legali
-versione: "1.0"
+versione: "1.1"
 data: 5 dicembre 2026
 autore: Alessio Cattaneo, con il supporto di Claude
-stato: Prima emissione
+stato: Aggiornato con le regole del portale Pirelli
 destinatari: Responsabile dell'account Instagram @monoposto.io
 cartella: 03 Formazione
 registro:
   - ["1.0", "5 dicembre 2026", "Prima emissione"]
+  - ["1.1", "5 dicembre 2026", "Aggiunte le foto del portale stampa Pirelli nel semaforo e nella checklist, con il credito \"Courtesy of Pirelli\"; eccezione per i loghi presenti in quelle foto"]
 ---
 
 ## 1. Introduzione
@@ -149,13 +150,14 @@ Regola d'oro: tutto quello che trovi online è protetto, a meno che una licenza 
 | Screenshot e clip del sito monoposto.io (classifiche, telemetria, Time Attack) | Sì | È materiale del progetto; il gioco usa un circuito e livree inventati |
 | Foto da Unsplash o Pexels | Sì | Licenze che permettono anche l'uso commerciale senza obbligo di citare l'autore ([Unsplash](https://unsplash.com/license), [Pexels](https://www.pexels.com/creative-commons-images/)); attenzione a persone e marchi riconoscibili |
 | Foto da Wikimedia Commons | Sì, rispettando la licenza | Quasi sempre serve citare autore e licenza nello stesso post ([Wikimedia](https://meta.wikimedia.org/wiki/Legal/CC_BY-SA_licenses_and_social_media/it)) |
+| Foto e grafiche del portale stampa Pirelli | Sì, anche con vetture, loghi e marchi originali, sempre con il credito | Monoposto.io ha un accesso autorizzato all'area stampa F1 di Pirelli; le condizioni ne permettono l'uso anche oltre quello editoriale, social compresi. Scrivi "Courtesy of Pirelli" nella didascalia o sull'immagine, per ogni foto del post o del carosello |
 | Musica dalla Meta Sound Collection | Sì | Libreria di Instagram libera da diritti |
 | Immagini create con l'AI da te | Sì, con cautela | Niente volti di piloti reali, niente loghi; dichiara l'uso dell'AI quando serve |
 | Foto di agenzie (Getty, Motorsport Images) e del sito ufficiale F1 | No | Diritti venduti a pagamento |
 | Spezzoni delle gare in TV | No | Diritti televisivi di Formula 1, molto controllati |
 | Post di altri account (anche se "repost") | No, senza permesso scritto | Il contenuto resta di chi l'ha creato |
 | Canzoni famose prese da Spotify o YouTube | No | Il Reel viene silenziato o rimosso |
-| Loghi F1, delle scuderie, degli sponsor | No, come elemento grafico | Sono marchi registrati |
+| Loghi F1, delle scuderie, degli sponsor | No, come elemento grafico | Sono marchi registrati. Eccezione: possono comparire nelle foto del portale stampa Pirelli, usate con il loro credito |
 
 ### I testi
 
@@ -195,7 +197,7 @@ Instagram chiede di etichettare i contenuti con video realistici o audio realist
 
 ### Checklist prima di pubblicare
 
-- [ ] Ogni immagine è mia, del sito, o ha una licenza che ho controllato
+- [ ] Ogni immagine è mia, del sito, del portale Pirelli (con il credito "Courtesy of Pirelli") o ha una licenza che ho controllato
 - [ ] Ho citato autore e licenza dove serve
 - [ ] La musica viene dalla libreria di Instagram
 - [ ] Nessun logo F1, di scuderie o sponsor usato come grafica
