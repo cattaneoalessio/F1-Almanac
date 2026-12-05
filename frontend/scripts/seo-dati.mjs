@@ -101,8 +101,10 @@ Sitemap: ${SITO.url}/sitemap.xml
 const XML_ESC = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;' };
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => XML_ESC[c]);
 
-/** `percorsiDinamici`: pagine ricavate dal database (piloti, circuiti, scuderie). */
-export function contenutoSitemap({ pubblico, percorsiDinamici = [], annoCorrente }) {
+/** `percorsiDinamici`: pagine ricavate dal database (piloti, circuiti, scuderie).
+ * `dateModifica`: { percorso: 'AAAA-MM-GG' } solo per le pagine che cambiano davvero
+ * (vedi raccogliDateModifica); le altre escono senza <lastmod>. */
+export function contenutoSitemap({ pubblico, percorsiDinamici = [], annoCorrente, dateModifica = {} }) {
   const intestazione = '<?xml version="1.0" encoding="UTF-8"?>\n';
   if (!pubblico) {
     return `${intestazione}<!-- ${SITO.nome} non è ancora pubblico: la sitemap è volutamente vuota.
@@ -111,7 +113,11 @@ export function contenutoSitemap({ pubblico, percorsiDinamici = [], annoCorrente
 `;
   }
   const tutti = [...new Set([...ROTTE_SITEMAP, ...PAGINE_LEZIONI, ...pagineArchivio(annoCorrente), ...percorsiDinamici])];
-  const righe = tutti.map((percorso) => `  <url><loc>${esc(SITO.url + (percorso === '/' ? '/' : percorso))}</loc></url>`);
+  const righe = tutti.map((percorso) => {
+    const loc = `<loc>${esc(SITO.url + (percorso === '/' ? '/' : percorso))}</loc>`;
+    const data = dateModifica[percorso];
+    return `  <url>${loc}${data ? `<lastmod>${data}</lastmod>` : ''}</url>`;
+  });
   return `${intestazione}<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${righe.join('\n')}\n</urlset>\n`;
 }
 
@@ -202,4 +208,71 @@ export async function raccogliPercorsiDinamici(apiBase, log = console) {
     if (!riuscito) log.warn(`[seo] ATTENZIONE: la sitemap NON conterrà le pagine di /${sezione}.`);
   }
   return percorsi;
+}
+
+/** Scarica un JSON dall'API con 3 tentativi. Ritorna null se non ci riesce. */
+async function scaricaJson(apiBase, endpoint, log) {
+  for (let tentativo = 1; tentativo <= 3; tentativo += 1) {
+    try {
+      const risposta = await fetch(new URL(endpoint, apiBase), { signal: AbortSignal.timeout(60000) });
+      if (risposta.status === 404) return null; // es. stagione senza gare: non è un errore
+      if (!risposta.ok) throw new Error(`HTTP ${risposta.status}`);
+      return await risposta.json();
+    } catch (errore) {
+      log.warn(`[seo] ${new URL(endpoint, apiBase)}: tentativo ${tentativo}/3 fallito (${errore.message})`);
+    }
+  }
+  return null;
+}
+
+const piuRecente = (a, b) => (!a ? b : !b ? a : a > b ? a : b);
+
+/** Date di ultima modifica (<lastmod>) SOLO per le pagine il cui contenuto cambia
+ * davvero, ricavate da dati reali. Google ignora le date se sono tutte uguali o
+ * inventate, quindi le pagine che non cambiano (piloti ritirati, stagioni passate,
+ * lezioni, Idols) restano senza data.
+ *  - stagione in corso, Analisi: data dell'ultima gara già disputata;
+ *  - piloti e scuderie della stagione in corso: data dell'ultima gara;
+ *  - circuiti dove si è già corso quest'anno: data della loro gara;
+ *  - news: data di pubblicazione; elenco news: la più recente;
+ *  - home: la più recente tra ultima gara e ultima news.
+ * Se a inizio anno la nuova stagione non ha ancora gare passate, usa quella prima.
+ * Mai un'eccezione: se l'API non risponde, la sitemap esce senza date. */
+export async function raccogliDateModifica(apiBase, { oggi = new Date(), log = console } = {}) {
+  const date = {};
+  if (!apiBase) return date;
+  const oggiIso = oggi.toISOString().slice(0, 10);
+  let anno = oggi.getUTCFullYear();
+  let passate = [];
+  for (const candidato of [anno, anno - 1]) {
+    const gare = await scaricaJson(apiBase, `/gare?anno=${candidato}`, log);
+    passate = (gare || []).filter((g) => g.data_gara && g.data_gara.slice(0, 10) <= oggiIso);
+    if (passate.length) { anno = candidato; break; }
+  }
+  const ultimaGara = passate.reduce((max, g) => piuRecente(max, g.data_gara.slice(0, 10)), null);
+  if (ultimaGara) {
+    date[`/archivio/${anno}`] = ultimaGara;
+    date['/analisi'] = ultimaGara;
+    for (const g of passate) {
+      const percorso = `/circuiti/${encodeURIComponent(g.circuito)}`;
+      date[percorso] = piuRecente(date[percorso], g.data_gara.slice(0, 10));
+    }
+    const piloti = await scaricaJson(apiBase, `/classifica/piloti?anno=${anno}`, log);
+    for (const p of piloti || []) if (p.pilota_slug) date[`/piloti/${encodeURIComponent(p.pilota_slug)}`] = ultimaGara;
+    const scuderie = await scaricaJson(apiBase, `/classifica/scuderie?anno=${anno}`, log);
+    for (const s of scuderie || []) if (s.scuderia_slug) date[`/scuderie/${encodeURIComponent(s.scuderia_slug)}`] = ultimaGara;
+  }
+  let ultimaNews = null;
+  const news = await scaricaJson(apiBase, '/contenuti', log);
+  for (const n of news || []) {
+    const giorno = n.slug && n.data_pubblicazione ? n.data_pubblicazione.slice(0, 10) : null;
+    if (!giorno || giorno > oggiIso) continue;
+    date[`/news/${encodeURIComponent(n.slug)}`] = giorno;
+    ultimaNews = piuRecente(ultimaNews, giorno);
+  }
+  if (ultimaNews) date['/news'] = ultimaNews;
+  const home = piuRecente(ultimaGara, ultimaNews);
+  if (home) date['/'] = home;
+  log.log?.(`[seo] date di modifica per ${Object.keys(date).length} pagine (ultima gara: ${ultimaGara || 'nessuna'})`);
+  return date;
 }
