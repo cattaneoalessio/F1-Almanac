@@ -60,6 +60,9 @@ if (robotsTxt && sitemap && llms) {
     controlla(urlErrati.length === 0, `sitemap: indirizzi fuori dal dominio ${SITO.url}: ${urlErrati.slice(0, 3).join(', ')}`);
     const tutti = [...sitemap.matchAll(/<loc>([^<]*)<\/loc>/g)].map((m) => m[1]);
     controlla(new Set(tutti).size === tutti.length, 'sitemap: indirizzi duplicati');
+    const oggi = new Date().toISOString().slice(0, 10);
+    const dateErrate = [...sitemap.matchAll(/<lastmod>([^<]*)<\/lastmod>/g)].map((m) => m[1]).filter((d) => !/^\d{4}-\d{2}-\d{2}$/.test(d) || d > oggi);
+    controlla(dateErrate.length === 0, `sitemap: date di modifica non valide o nel futuro: ${dateErrate.slice(0, 3).join(', ')}`);
     const dinamici = tutti.filter((u) => /\/(piloti|circuiti|scuderie)\/[^/]+$/.test(u)).length;
     if (dinamici === 0) avvisi.push('la sitemap NON contiene schede di piloti, circuiti e scuderie (API non raggiunta durante la build?). Il sito è pubblico ma la sitemap è incompleta.');
   } else {

@@ -9,7 +9,8 @@
 import { writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import {
-  contenutoHeaders, contenutoLlms, contenutoRobots, contenutoSitemap, raccogliPercorsiDinamici, riempiSegnaposto,
+  contenutoHeaders, contenutoLlms, contenutoRobots, contenutoSitemap, raccogliDateModifica, raccogliPercorsiDinamici,
+  riempiSegnaposto,
 } from './seo-dati.mjs';
 
 export function pluginSeo({ pubblico, apiBase }) {
@@ -26,9 +27,10 @@ export function pluginSeo({ pubblico, apiBase }) {
     async closeBundle() {
       if (!cartellaUscita) return;
       const percorsiDinamici = pubblico ? await raccogliPercorsiDinamici(apiBase) : [];
+      const dateModifica = pubblico ? await raccogliDateModifica(apiBase) : {};
       const scrivi = (nome, contenuto) => writeFileSync(resolve(cartellaUscita, nome), contenuto, 'utf-8');
       scrivi('robots.txt', contenutoRobots({ pubblico }));
-      scrivi('sitemap.xml', contenutoSitemap({ pubblico, percorsiDinamici }));
+      scrivi('sitemap.xml', contenutoSitemap({ pubblico, percorsiDinamici, dateModifica }));
       scrivi('llms.txt', contenutoLlms({ pubblico }));
       const headers = contenutoHeaders({ pubblico });
       if (headers) scrivi('_headers', headers);
