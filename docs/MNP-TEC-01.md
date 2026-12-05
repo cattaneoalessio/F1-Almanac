@@ -8,10 +8,10 @@
 | --- | --- |
 | Codice | MNP-TEC-01 |
 | Titolo | Analisi tecnica e avanzamento lavori |
-| Versione | 1.2 |
+| Versione | 1.3 |
 | Data | 5 dicembre 2026 |
 | Autore | Alessio Cattaneo, con il supporto di Claude |
-| Stato | Allineato alla visione unica (MNP-GEN-00) |
+| Stato | Aggiornato con la diagnosi di Search Console |
 | Destinatari | Alessio Cattaneo |
 | Posizione | Google Drive, Monoposto.io / 01 Tecnica |
 | Classificazione | Uso interno |
@@ -23,6 +23,7 @@
 | 1.0 | 5 dicembre 2026 | Prima emissione: analisi del repository F1-Almanac e del sito online |
 | 1.1 | 5 dicembre 2026 | Dati di Search Console, Analytics e AdSense; correzioni su indicizzazione e pubblicità; piano per il pre-rendering |
 | 1.2 | 5 dicembre 2026 | Stagioni 1950–2026 confermate nel database; fonti delle immagini completate (AI e portale Pirelli); allineamento con MNP-GEN-00 |
+| 1.3 | 5 dicembre 2026 | Diagnosi di Search Console: a backend addormentato Google vede la pagina di errore; sitemap letta e funzionante; deciso il passaggio a Render Starter |
 
 ---
 
@@ -150,7 +151,7 @@ Nessun segreto è nel codice: stanno nei pannelli dei servizi.
 
 ### Punti deboli tecnici
 
-- **Render free**: il primo visitatore dopo una pausa può aspettare oltre 90 secondi; le gare multigiocatore in memoria si perdono a ogni riavvio.
+- **Render free**: il primo visitatore dopo una pausa può aspettare oltre 90 secondi, e Google trova la pagina di errore; le gare multigiocatore in memoria si perdono a ogni riavvio. In corso il passaggio a Render Starter (dicembre 2026).
 - **Nessun test automatico**: ogni modifica si verifica a mano.
 - **Anteprime social uguali per tutte le pagine**: Facebook, WhatsApp e Instagram non eseguono JavaScript; serve il pre-rendering, che risolve anche l'indicizzazione (vedi Parte 2).
 - **Pagine dei singoli GP fuori dalla sitemap** (`/archivio/anno/circuito`).
@@ -172,7 +173,7 @@ I tre servizi di Google confermano che il sito è online ma quasi invisibile: po
 | Google Analytics | 1 sessione negli ultimi 28 giorni (7 novembre – 4 dicembre) | Traffico molto basso; inoltre si misura solo chi accetta i cookie |
 | AdSense | "Richiede attenzione: contenuti di scarso valore"; ads.txt segnalato come non trovato (controllo del 28 ottobre) | Annunci non attivi; il file ads.txt oggi è corretto, lo stato in AdSense è vecchio |
 
-Causa probabile: il sito costruisce le pagine solo nel browser e il backend gratuito impiega fino a 90 secondi a svegliarsi. Chi legge la pagina senza eseguire JavaScript, o mentre il backend dorme, trova una pagina quasi vuota. La correzione è descritta più avanti, in "Piano per il pre-rendering".
+Causa confermata il 5 dicembre 2026 con il test dal vivo del Controllo URL di Search Console sulla scheda di Alexander Albon: con il backend addormentato Google vede solo il messaggio "Non riesco a contattare il backend"; rifacendo il test a backend sveglio la scheda appare completa. Tra le 7 pagine indicizzate c'è una sola scheda pilota (Duncan Hamilton), visitata a backend sveglio. La sitemap invece funziona: inviata il 1° ottobre, ultima lettura il 4 dicembre, 1.207 pagine rilevate. Il problema non è la scoperta delle pagine ma il loro contenuto al momento della visita di Google. Decisione: Render Starter (7 $ al mese) dal 5 dicembre 2026, per qualche mese, poi valutazione dei risultati; il pre-rendering viene dopo, perché con il backend spento salverebbe anche lui la pagina di errore.
 
 ### Pagine realizzate
 
@@ -228,6 +229,10 @@ Secondo la cronologia dei commit sono già stati fatti: link Instagram nel sito 
 
 ☑ Stagioni presenti nel database: 1950–2026, Sprint comprese (importate e verificate a settembre 2026).
 
+☑ Sitemap: inviata il 1° ottobre, letta il 4 dicembre, 1.207 pagine rilevate; aggiunte le date di modifica alle pagine che cambiano davvero (pull request #3).
+
+☑ Test dal vivo di una scheda pilota: a backend addormentato Google vede la pagina di errore (5 dicembre 2026).
+
 ### Piano per il pre-rendering
 
 Il pre-rendering consegna a Google, ai social e agli assistenti AI una pagina HTML già completa, mentre i visitatori continuano a usare il sito React di oggi. È la correzione con il miglior rapporto tra impegno e risultato.
@@ -243,7 +248,7 @@ Dal 16 dicembre 2025 Netlify offre a tutti gli utenti l'estensione Prerender, ch
 
 ### Prossimi passi consigliati
 
-1. Rendere il backend sempre attivo (piano Render a pagamento o controllo periodico), così le pagine rispondono subito anche a Google.
+1. Rendere il backend sempre attivo, così le pagine rispondono subito anche a Google. Deciso il 5 dicembre 2026: Render Starter, 7 $ al mese, da valutare dopo qualche mese con i dati di Search Console.
 2. Attivare il pre-rendering (vedi "Piano per il pre-rendering"), poi chiedere a Search Console di ricontrollare le pagine e ad AdSense una nuova revisione.
 3. Aggiungere 2–3 nuovi Idols e testi originali nelle schede più importanti: AdSense valuta il contenuto scritto, non solo i dati.
 4. Sostituire `og-image.png` e aggiornare `PRE-PUBBLICAZIONE.md`, chiudendo le voci già fatte.
@@ -251,4 +256,4 @@ Dal 16 dicembre 2025 Netlify offre a tutti gli utenti l'estensione Prerender, ch
 
 ---
 
-© 2026 Monoposto.io · Uso interno · MNP-TEC-01 v1.2
+© 2026 Monoposto.io · Uso interno · MNP-TEC-01 v1.3
