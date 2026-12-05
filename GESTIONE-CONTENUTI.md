@@ -15,6 +15,11 @@ Pannello: **https://monoposto.io/admin/contenuti** (oppure: icona utente verde �
   Sono online dopo 1–2 minuti (il tempo dell'aggiornamento Netlify). Per pubblicare, ogni immagine
   deve avere descrizione e **credito** (autore/fonte e licenza): usa solo foto tue, generate da te
   con l'AI o con licenza libera. Mai foto prese da Google o da agenzie (F1, Getty, ecc.).
+  **Eccezione: portale stampa Pirelli.** Le foto e le grafiche scaricate dall'area stampa F1 di
+  Pirelli (accesso richiesto e approvato) si possono usare anche con vetture, loghi e marchi
+  originali, purché ogni immagine (galleria compresa) abbia il credito **"Courtesy of Pirelli"**,
+  come richiesto dalla policy Pirelli.
+  Le immagini di `frontend/public/contenuti/2026/10/` (articoli sul GP di Sepang) vengono da qui.
 
 ## Accesso: due passaggi
 
