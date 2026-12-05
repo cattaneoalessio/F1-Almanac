@@ -8,7 +8,7 @@
 | --- | --- |
 | Codice | MNP-MKT-01 |
 | Titolo | Piano Instagram di Monoposto.io |
-| Versione | 1.0 |
+| Versione | 1.1 |
 | Data | 5 dicembre 2026 |
 | Autore | Alessio Cattaneo, con il supporto di Claude |
 | Stato | Proposta da valutare |
@@ -21,6 +21,7 @@
 | Versione | Data | Modifiche |
 | --- | --- | --- |
 | 1.0 | 5 dicembre 2026 | Prima emissione: proposta di strategia e piano a 12 settimane |
+| 1.1 | 5 dicembre 2026 | Corretti i dati su indicizzazione, pubblicità AdSense e visite, in linea con MNP-TEC-01 v1.1 |
 
 ---
 
@@ -41,11 +42,11 @@ Prima di iniziare conviene leggere la *Guida a Instagram e alla comunicazione so
 | Marketing strategico | Il sito ha contenuti originali e un'identità chiara: è la base giusta. Puntare su rubriche riconoscibili più che su notizie in tempo reale, dove vincono gli account grandi | Non inseguire ogni notizia; restare "l'almanacco" |
 | Marketing operativo | 3 contenuti a settimana sono sostenibili in 3–4 ore solo con modelli grafici pronti e una giornata fissa di produzione | La costanza conta più del numero: meglio 2 post sicuri che 5 a singhiozzo |
 | Sviluppo | Servono pochi interventi sul sito: link tracciati, anteprime social corrette, un backend che risponda subito | Render gratuito impiega fino a 90 secondi a svegliarsi: chi arriva da Instagram se ne va prima |
-| Commerciale | Il valore economico arriva dalla pubblicità AdSense, che cresce con le visite; in futuro collaborazioni con negozi di modellismo, simulatori, abbigliamento | Nessuna collaborazione prima di avere numeri da mostrare; ogni accordo va deciso con il titolare del sito |
+| Commerciale | Il valore economico arriverà dalla pubblicità AdSense dopo l'approvazione del sito, e crescerà con le visite; in futuro collaborazioni con negozi di modellismo, simulatori, abbigliamento | Nessuna collaborazione prima di avere numeri da mostrare; ogni accordo va deciso con il titolare del sito |
 
 ## Situazione di partenza
 
-Il sito è pronto a ricevere visite: è online, indicizzato, con pubblicità attiva e il link al profilo @monoposto.io già nel piè di pagina. Mancano invece i numeri di partenza dell'account e alcune rifiniture tecniche.
+Il sito è online e ha già il link al profilo @monoposto.io nel piè di pagina, ma è ancora poco visibile: Google ha indicizzato solo 7 pagine e AdSense non ha approvato il sito (vedi MNP-TEC-01, "Dati dai servizi"). Instagram può portare visite da subito, mentre si sistema la parte tecnica.
 
 ### Cosa abbiamo da raccontare
 
@@ -63,7 +64,7 @@ Il sito è pronto a ricevere visite: è online, indicizzato, con pubblicità att
 
 - **Anteprime dei link tutte uguali**: chi condivide una pagina del sito in privato vede sempre la stessa immagine provvisoria. Va sistemato (vedi "Interventi sul sito").
 - **Avvio lento del backend**: dopo una pausa, le pagine con dati possono restare vuote fino a 90 secondi.
-- **Nessun numero di partenza**: non sappiamo ancora quanti follower e post ha l'account, né quante visite riceve oggi il sito.
+- **Numeri di partenza quasi nulli**: Google Analytics ha registrato 1 sola visita in 28 giorni e Google ha portato 11 clic dal 30 settembre; mancano ancora follower e copertura dell'account.
 
 ### Dati da raccogliere nella prima settimana
 
@@ -261,4 +262,4 @@ Una volta al mese, in 30 minuti, si guarda cosa ha funzionato e si decide cosa c
 
 ---
 
-© 2026 Monoposto.io · Uso interno · MNP-MKT-01 v1.0
+© 2026 Monoposto.io · Uso interno · MNP-MKT-01 v1.1

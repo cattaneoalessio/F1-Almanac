@@ -2,19 +2,20 @@
 codice: MNP-TEC-01
 titolo: Analisi tecnica e avanzamento lavori
 sottotitolo: Stack tecnologico, processi automatici e stato del sito monoposto.io
-versione: "1.0"
+versione: "1.2"
 data: 5 dicembre 2026
 autore: Alessio Cattaneo, con il supporto di Claude
-stato: Prima emissione
+stato: Allineato alla visione unica (MNP-GEN-00)
 destinatari: Alessio Cattaneo
 cartella: 01 Tecnica
 registro:
   - ["1.0", "5 dicembre 2026", "Prima emissione: analisi del repository F1-Almanac e del sito online"]
+  - ["1.1", "5 dicembre 2026", "Dati di Search Console, Analytics e AdSense; correzioni su indicizzazione e pubblicità; piano per il pre-rendering"]
+  - ["1.2", "5 dicembre 2026", "Stagioni 1950–2026 confermate nel database; fonti delle immagini completate (AI e portale Pirelli); allineamento con MNP-GEN-00"]
 ---
-
 ## Sintesi
 
-Monoposto.io è online, indicizzabile dai motori di ricerca e con pubblicità AdSense attiva; l'ultimo sviluppo di funzionalità risale al 6 ottobre 2026. Da allora il repository `cattaneoalessio/F1-Almanac` riceve solo gli aggiornamenti automatici dei dati di Analisi GP (ultimo il 30 novembre 2026).
+Monoposto.io è online e aperto ai motori di ricerca, ma Google ha indicizzato solo 7 pagine e AdSense non ha approvato il sito per "contenuti di scarso valore"; l'ultimo sviluppo di funzionalità risale al 6 ottobre 2026. Da allora il repository `cattaneoalessio/F1-Almanac` riceve solo gli aggiornamenti automatici dei dati di Analisi GP (ultimo il 30 novembre 2026).
 
 Il sito è un almanacco della Formula 1 in italiano: archivio storico, schede di piloti, circuiti e scuderie, analisi di telemetria dei GP 2026, una sezione giochi (Arcade) con account utente, una sezione didattica (Academy) e news gestite da un pannello privato.
 
@@ -30,7 +31,7 @@ Il sito è un almanacco della Formula 1 in italiano: archivio storico, schede di
 | News e In Primo Piano | Online, con pannello admin |
 | Versione inglese | Rimandata (Fase 2) |
 
-Fonte: analisi del codice del repository al 5 dicembre 2026 e verifica di `monoposto.io/robots.txt`. Non c'era accesso al database, a Netlify, a Render, ad AdSense né a Google Analytics: i dati che dipendono da questi servizi sono segnati come da verificare.
+Fonte: analisi del codice del repository al 5 dicembre 2026 e verifica di `monoposto.io/robots.txt`. Dalla versione 1.1 il documento include anche i dati letti il 5 dicembre 2026 in Search Console, Google Analytics e AdSense. Non c'è ancora accesso a database, Netlify e Render: i dati che dipendono da questi servizi sono segnati come da verificare.
 
 ## Parte 1. Analisi tecnica
 
@@ -54,8 +55,8 @@ GitHub è il centro: ogni commit (del titolare, dei workflow o del pannello news
 | Login utenti | Netlify Identity | Netlify | Facoltativo; serve solo per salvare punteggi |
 | Login admin | Email abilitata + codice TOTP (Microsoft Authenticator) | Render | Sessione 8 ore, blocco 15 minuti dopo 5 errori |
 | Pipeline dati | Python + GitHub Actions | GitHub | Scrive JSON in `frontend/public/analisi-gp/data/` |
-| Misurazione | Google Analytics 4 (`G-HKCTH3GBCQ`) in Consent Mode | Browser | Eventi anche dai giochi |
-| Pubblicità | Google AdSense, 3 unità manuali (orizzontale, quadrato, verticale) | Browser | Modalità `off` / `segnaposto` / `reale` via `VITE_PUBBLICITA` |
+| Misurazione | Google Analytics 4 (`G-HKCTH3GBCQ`) in Consent Mode | Browser | Misura solo chi accetta i cookie: 1 sessione in 28 giorni |
+| Pubblicità | Google AdSense, 3 unità manuali (orizzontale, quadrato, verticale); sito non ancora approvato | Browser | Modalità `off` / `segnaposto` / `reale` via `VITE_PUBBLICITA` |
 | Consenso cookie | Messaggio GDPR certificato di Google (UE e Regno Unito) | Browser | Banner fatto in casa spento ma conservato |
 | Lint | oxlint | Locale | Nessun test automatico presente |
 
@@ -66,7 +67,9 @@ GitHub è il centro: ogni commit (del titolare, dei workflow o del pannello news
 | [Jolpica](https://api.jolpi.ca) (erede di Ergast) | Risultati e classifiche storiche; calendario | Script di import verso il database; pipeline Analisi |
 | [OpenF1](https://openf1.org) | Telemetria, giri, gomme della stagione in corso | Pipeline Analisi; alcune chiamate dirette dal browser |
 | CSV storici (`backend/gp_1950_*.csv`) | Stagione 1950 | Import una tantum |
-| Wikimedia Commons | Foto con licenza libera (Idols, piloti, circuiti) | File nel repository con crediti |
+| Wikimedia Commons | Foto con licenza libera verificata file per file (Idols, piloti, circuiti) | File nel repository con crediti |
+| Immagini generate con l'AI | Hero, testate e grafiche del sito | Create da Alessio senza marchi reali e ripulite da scritte e firme prima dell'uso; file in `frontend/src/assets/` |
+| Portale stampa Pirelli | Foto e grafiche di news e social, anche con vetture e marchi originali | Accesso autorizzato di Alessio; credito "Courtesy of Pirelli" su ogni immagine, galleria compresa; caricate dal pannello admin |
 | Pannello admin | News, In Primo Piano, immagini | Database + commit su GitHub |
 
 FastF1 è stato abbandonato a fine settembre 2026 perché F1 bloccava le richieste da GitHub Actions.
@@ -81,7 +84,7 @@ Lo schema è in `db/schema.sql`, con patch successive nella stessa cartella. Le 
 | Utenti e giochi | `utenti`, `arcade_punteggi`, `gioco_tempi`, `gioco_classifica_campionato`, `gioco_gp_chiusi`, `driverle_partite` |
 | Contenuti | `contenuti` (news e In Primo Piano, creata dal backend al primo avvio) |
 
-Nel repository sono documentati gli import del 1950 e del 1951–1970. Lo script `import_stagioni_jolpica.py` può importare qualsiasi anno, ma senza accesso al database non è possibile confermare quali stagioni successive al 1970 siano state caricate. Da verificare.
+Nel database sono importate tutte le stagioni dal 1950 al 2026, Sprint comprese, con lo script `import_stagioni_jolpica.py` (workflow `importstagioni.yml`): import completati e verificati sul sito a settembre 2026. Le Sprint stanno in `risultati_gara` con `tipo_sessione = 'sprint'`: i punti sommano tutte le sessioni, vittorie e gare disputate contano solo `tipo_sessione = 'gara'`.
 
 ### Processi automatici (cron)
 
@@ -112,7 +115,7 @@ Il backend espone circa 35 endpoint, raggruppati così:
 | `db/` | Schema, patch e dump SQL |
 | `analisi-gp/` | Script Python della pipeline Analisi |
 | `.github/workflows/` | I tre processi automatici |
-| `docs/` | Copia Markdown dei documenti di progetto (questa cartella) |
+| `docs/` | Copia Markdown dei documenti di progetto |
 | Radice | `netlify.toml` e tre promemoria: `PRE-PUBBLICAZIONE.md`, `FASE-2-INGLESE.md`, `GESTIONE-CONTENUTI.md` |
 
 ### Configurazione e segreti
@@ -136,7 +139,7 @@ Nessun segreto è nel codice: stanno nei pannelli dei servizi.
 
 - **Render free**: il primo visitatore dopo una pausa può aspettare oltre 90 secondi; le gare multigiocatore in memoria si perdono a ogni riavvio.
 - **Nessun test automatico**: ogni modifica si verifica a mano.
-- **Anteprime social uguali per tutte le pagine**: Facebook, WhatsApp e Instagram non eseguono JavaScript; serve il pre-rendering. Pesa sulla strategia Instagram.
+- **Anteprime social uguali per tutte le pagine**: Facebook, WhatsApp e Instagram non eseguono JavaScript; serve il pre-rendering, che risolve anche l'indicizzazione (vedi Parte 2).
 - **Pagine dei singoli GP fuori dalla sitemap** (`/archivio/anno/circuito`).
 - **Google Fonts scaricati prima del consenso**: da ospitare sul sito.
 - **Testi in italiano nel backend** (domande ChronoQuiz): ostacolo per la versione inglese.
@@ -145,6 +148,18 @@ Nessun segreto è nel codice: stanno nei pannelli dei servizi.
 ## Parte 2. Avanzamento lavori
 
 Il sito ha 27 tipi di pagina pubblici funzionanti; restano da fare 4 giochi annunciati, il Forum, nuovi Idols, alcune rifiniture SEO e la versione inglese.
+
+### Dati dai servizi (5 dicembre 2026)
+
+I tre servizi di Google confermano che il sito è online ma quasi invisibile: poche pagine indicizzate, quasi nessuna visita misurata e pubblicità non approvata.
+
+| Servizio | Dato | Cosa significa |
+| --- | --- | --- |
+| Search Console | 7 pagine indicizzate; 1.199 "Rilevata, ma attualmente non indicizzata"; 11 clic da Google dal 30 settembre | Google conosce le pagine ma non le considera abbastanza utili da mostrarle |
+| Google Analytics | 1 sessione negli ultimi 28 giorni (7 novembre – 4 dicembre) | Traffico molto basso; inoltre si misura solo chi accetta i cookie |
+| AdSense | "Richiede attenzione: contenuti di scarso valore"; ads.txt segnalato come non trovato (controllo del 28 ottobre) | Annunci non attivi; il file ads.txt oggi è corretto, lo stato in AdSense è vecchio |
+
+Causa probabile: il sito costruisce le pagine solo nel browser e il backend gratuito impiega fino a 90 secondi a svegliarsi. Chi legge la pagina senza eseguire JavaScript, o mentre il backend dorme, trova una pagina quasi vuota. La correzione è descritta più avanti, in "Piano per il pre-rendering".
 
 ### Pagine realizzate
 
@@ -176,30 +191,47 @@ Il sito ha 27 tipi di pagina pubblici funzionanti; restano da fare 4 giochi annu
 | Giochi ApexGrid, ApexTrace, Telemetry, Line Splicer | Card "In arrivo" in `/arcade` | Media: uno alla volta, partendo da quello più adatto a Instagram |
 | Forum dell'Academy | Segnaposto in `/academy/forum`, in attesa di regole e moderazione | Bassa: richiede moderazione costante |
 | Nuovi Idols oltre Senna, Schumacher, Hamilton | Pagina generica "Scheda completa in arrivo" | Alta: contenuto originale, ottimo per i social |
-| Anteprime social diverse per ogni pagina (pre-rendering) | `PRE-PUBBLICAZIONE.md` | Alta: serve alla strategia Instagram |
+| Pre-rendering delle pagine (indicizzazione, AdSense, anteprime social) | `PRE-PUBBLICAZIONE.md` | Massima: blocca indicizzazione e approvazione AdSense |
 | Pagine dei singoli GP nella sitemap | `PRE-PUBBLICAZIONE.md` | Media |
 | Immagine di anteprima social definitiva (`og-image.png`, 1200×630) | `PRE-PUBBLICAZIONE.md` | Alta e rapida |
 | Google Fonts ospitati sul sito | `PRE-PUBBLICAZIONE.md` | Media (privacy) |
 | Descrizione di n8n nell'informativa privacy, se tratta dati dei visitatori | `PRE-PUBBLICAZIONE.md` | Da chiarire |
 | Versione inglese (fasi 2a, 2b, 2c) | `FASE-2-INGLESE.md` | Dopo 4–6 settimane di dati di Search Console |
-| Stagioni dal 1971 a oggi nel database | Workflow `importstagioni.yml` | Da verificare se già importate |
+| Stagioni dal 1971 a oggi nel database | Workflow `importstagioni.yml` | Fatto: 1950–2026 importate a settembre 2026 |
 
 ### Il promemoria PRE-PUBBLICAZIONE è in parte superato
 
-Secondo la cronologia dei commit sono già stati fatti: link Instagram nel sito (29 settembre), username pubblico mai più ricavato dall'email (29 settembre), consenso Google (29 settembre), unità AdSense e annunci attivi (5 ottobre), apertura ai motori di ricerca (verificata il 5 dicembre su `robots.txt`). Conviene aggiornare il file per non perdere tempo su voci chiuse.
+Secondo la cronologia dei commit sono già stati fatti: link Instagram nel sito (29 settembre), username pubblico mai più ricavato dall'email (29 settembre), consenso Google (29 settembre), unità AdSense configurate (5 ottobre, ma il sito non è ancora approvato), apertura ai motori di ricerca (verificata il 5 dicembre su `robots.txt`). Conviene aggiornare il file per non perdere tempo su voci chiuse.
 
-### Da verificare con gli accessi ai servizi
+### Verifiche sui servizi
 
-- [ ] Search Console: proprietà verificata e sitemap inviata? Il codice di verifica nel sito è vuoto, quindi o è stata usata la verifica DNS o non è fatta.
-- [ ] AdSense: sito approvato e annunci che compaiono davvero.
-- [ ] Google Analytics: visite mensili attuali, da usare come punto di partenza per il piano Instagram.
+☑ Search Console: proprietà di dominio attiva e funzionante (dettagli in "Dati dai servizi").
+
+☑ AdSense: verificato, il sito non è approvato (dettagli in "Dati dai servizi").
+
+☑ Google Analytics: verificato, misura quasi nulla (dettagli in "Dati dai servizi").
+
 - [ ] Scadenza del token `GITHUB_TOKEN_CONTENUTI`.
-- [ ] Stagioni presenti nel database.
+
+☑ Stagioni presenti nel database: 1950–2026, Sprint comprese (importate e verificate a settembre 2026).
+
+### Piano per il pre-rendering
+
+Il pre-rendering consegna a Google, ai social e agli assistenti AI una pagina HTML già completa, mentre i visitatori continuano a usare il sito React di oggi. È la correzione con il miglior rapporto tra impegno e risultato.
+
+Dal 16 dicembre 2025 Netlify offre a tutti gli utenti l'estensione Prerender, che serve automaticamente HTML pre-renderizzato a crawler, agenti AI e servizi di anteprima, senza modificare il codice del sito. In alternativa esiste l'estensione di Prerender.io, un servizio esterno con un proprio abbonamento (fonte: changelog e documentazione di Netlify).
+
+1. Rendere sempre attivo il backend su Render: senza i dati dell'API anche la pagina pre-renderizzata resterebbe vuota.
+2. Installare l'estensione Prerender di Netlify per il sito monoposto.io e ripubblicare.
+3. Controllare con il Controllo URL di Search Console che una scheda pilota mostri il testo completo.
+4. Verificare che titolo, descrizione e immagine di anteprima cambino da pagina a pagina (oggi li imposta il browser tramite `useMetaPagina`).
+5. Chiedere a Search Console di riconvalidare le pagine "Rilevata, ma attualmente non indicizzata" e ad AdSense una nuova revisione del sito.
+6. Se l'estensione non basta, valutare React Router in modalità framework con pagine pre-generate in fase di build: soluzione più solida, ma con più lavoro.
 
 ### Prossimi passi consigliati
 
-1. Aggiornare `PRE-PUBBLICAZIONE.md` e chiudere le verifiche qui sopra (1 sera).
-2. Sostituire `og-image.png` e aggiungere le anteprime per pagina: ogni link condiviso su Instagram mostrerà il contenuto giusto.
-3. Aggiungere 2–3 nuovi Idols: sono il contenuto più riconoscibile e il più facile da raccontare sui social.
-4. Completare uno dei giochi "In arrivo", partendo da uno breve come Telemetry (più alto o più basso): si presta a Storie e sondaggi.
-5. Valutare il passaggio di Render a un piano a pagamento se il traffico da Instagram cresce: un sito che impiega 90 secondi a rispondere perde le visite dai social.
+1. Rendere il backend sempre attivo (piano Render a pagamento o controllo periodico), così le pagine rispondono subito anche a Google.
+2. Attivare il pre-rendering (vedi "Piano per il pre-rendering"), poi chiedere a Search Console di ricontrollare le pagine e ad AdSense una nuova revisione.
+3. Aggiungere 2–3 nuovi Idols e testi originali nelle schede più importanti: AdSense valuta il contenuto scritto, non solo i dati.
+4. Sostituire `og-image.png` e aggiornare `PRE-PUBBLICAZIONE.md`, chiudendo le voci già fatte.
+5. Completare uno dei giochi "In arrivo", partendo da uno breve come Telemetry (più alto o più basso): si presta a Storie e sondaggi.
